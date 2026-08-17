@@ -8,6 +8,8 @@ from player import *
 from asteroid import *
 from asteroidfield import AsteroidField
 from shot import Shot
+from scoreboard import Scoreboard
+from buffboard import Buffboard
 
 def main():
     print(f"Starting Asteroids with pygame version: {pygame.version.ver}")
@@ -30,11 +32,15 @@ def main():
     Asteroid.containers = (asteroids, updatable, drawable)
     AsteroidField.containers = (updatable)
     Shot.containers = (shots, drawable, updatable)
+    Scoreboard.containers = (drawable,)
+    Buffboard.containers = (drawable,)
 
     # OBJECTS
 
     player = Player(x = SCREEN_WIDTH / 2, y = SCREEN_HEIGHT / 2 )
     field = AsteroidField()
+    s_board = Scoreboard()
+    b_board = Buffboard()
 
     # VARIABLES
 
@@ -59,11 +65,16 @@ def main():
             if player.collision_with(i):
                 log_event("player_hit")
                 print("Game over!")
+                print(f"Your Score was {s_board.score}!")
                 sys.exit()
             for shot in shots:
                 if shot.collision_with(i):
                     log_event("asteroid_shot")
                     shot.kill(), i.split()
+                    s_board.tick_score()
+                    if s_board.score % 50 == 0:
+                        player.buff_shot()
+
         pygame.display.flip()
 
         dt = clock.tick(60) / 1000

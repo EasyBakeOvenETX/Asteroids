@@ -8,6 +8,7 @@ class Player(CircleShape):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
         self.shot_gap = 0
+        self.shot_cooldown = PLAYER_SHOOT_COOLDOWN_SECONDS
         # in the Player class
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -18,7 +19,7 @@ class Player(CircleShape):
         return [a, b, c]
 
     def draw(self, screen):
-        pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
+        pygame.draw.polygon(screen, "red", self.triangle(), LINE_WIDTH)
 
     def rotate(self, dt):
         self.rotation += PLAYER_TURN_SPEED * dt
@@ -36,7 +37,7 @@ class Player(CircleShape):
             self.move(-dt)
         if keys[pygame.K_SPACE] and self.shot_gap <= 0:
             self.shoot()
-            self.shot_gap = PLAYER_SHOOT_COOLDOWN_SECONDS
+            self.shot_gap = self.shot_cooldown
 
 
     def move(self, dt):
@@ -48,3 +49,10 @@ class Player(CircleShape):
     def shoot(self):
         shot = Shot(self.position.x, self.position.y)
         shot.velocity = pygame.Vector2(0, 1).rotate(self.rotation) * PLAYER_SHOOT_SPEED
+
+    def buff_shot(self):
+        if self.shot_cooldown >= .1:
+            self.shot_cooldown -= .05
+            print(f"Shot speed increased!")
+        else:
+            raise Exception("Shot Cooldown is Max Level")
